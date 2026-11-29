@@ -1,0 +1,28 @@
+// Listen over tegninger i appen, i den rækkefølge de vises i galleriet.
+// Læg en ny .svg-fil i mappen "tegninger" og skriv dens navn her.
+const TEGNINGER = [
+  'trex.svg',
+  'diplodocus.svg',
+  'triceratops.svg',
+  'stegosaurus.svg',
+  'trex-familie.svg',
+  'diplodocus-familie.svg',
+  'triceratops-familie.svg',
+  'stegosaurus-familie.svg',
+  'dino-aeg.svg',
+  'mandala-blomst.svg',
+  'stjerne-mandala.svg',
+  'hjerte-moenster.svg',
+  'moenster-fisk.svg',
+  'dino-aeg-moenster.svg',
+  'bi-honning.svg',
+  'sol.svg',
+  'hus.svg',
+  'kat.svg',
+  'fisk.svg',
+  'blomst.svg',
+  'bil.svg',
+  'sommerfugl.svg',
+  'regnbue.svg',
+  'is.svg',
+];

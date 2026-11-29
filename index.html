@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffd54f">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Tegneapp</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root {
+    --bar-w: min(92px, 12vh);   /* bredde på knap-kolonnerne */
+    --bar-bg: #fff3c4;
+    --paint-opacity: 0.75;      /* hvor dækkende malingen er (1 = helt dækkende) */
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; position: fixed; inset: 0;
+    background: var(--bar-bg);
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    overscroll-behavior: none; touch-action: none;
+    font-family: system-ui, sans-serif;
+  }
+  #app { display: flex; height: 100%; width: 100%; }
+  .bar { display: flex; flex-direction: column; flex: none; width: var(--bar-w); height: 100%; }
+  .bar button { flex: 1; width: 100%; min-height: 0; }
+  button {
+    border: none; border-radius: var(--radius); background: #fff; padding: 0; margin: 0;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: none;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
+  }
+  button svg { width: 62%; height: 62%; max-height: 64px; pointer-events: none; }
+  button:active { filter: brightness(.9); }
+  #tools button.on { background: #ffe082; box-shadow: inset 0 0 0 5px #333; }
+  .size span { display: block; border-radius: 50%; background: var(--cur, #e53935); }
+  .color.on { box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 9px #333; }
+  #stage { position: relative; flex: 1; background: #fff; overflow: hidden; }
+  #stage canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; }
+  #lines { pointer-events: none; }
+  #draw { opacity: var(--paint-opacity); }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none;
+    align-items: center; justify-content: center; z-index: 10;
+  }
+  .overlay.show { display: flex; }
+  .panel {
+    background: #fff; border-radius: 16px; padding: 18px; max-width: 94vw; max-height: 94vh; overflow: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,.3); touch-action: pan-y;
+  }
+  #gallery-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  #gallery-grid button {
+    width: min(11.5vw, 150px); height: min(8.6vw, 112px); box-shadow: inset 0 0 0 3px #ccc;
+  }
+  #gallery-grid button svg { width: 90%; height: 90%; max-height: none; }
+  .row { display: flex; gap: 30px; justify-content: center; }
+  .big { width: 130px; height: 130px; }
+  .yes { background: #43a047; }
+  .no { background: #e53935; }
+  .close-row { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+  .close-row button { width: 70px; height: 70px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar" id="tools">
+    <button id="undo" title="Fortryd">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 9L7 19l10 10"/><path d="M7 19h23a10 10 0 0 1 0 20H20"/></svg>
+    </button>
+    <button class="size" data-size="6"><span style="width:12%;aspect-ratio:1"></span></button>
+    <button class="size on" data-size="16"><span style="width:26%;aspect-ratio:1"></span></button>
+    <button class="size" data-size="34"><span style="width:46%;aspect-ratio:1"></span></button>
+    <button id="bucket" title="Fyld">
+      <svg viewBox="0 0 48 48" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <g transform="rotate(-35 22 26)">
+          <path d="M11 18l3 22h16l3-22z" fill="#fff"/>
+          <ellipse cx="22" cy="18" rx="11" ry="4" fill="var(--cur)"/>
+          <path d="M11 18q11-16 22 0" fill="none"/>
+        </g>
+        <path d="M39 27c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z" fill="var(--cur)"/>
+      </svg>
+    </button>
+    <button id="eraser" title="Viskelæder">
+      <svg viewBox="0 0 48 48" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <g transform="rotate(-35 24 24)">
+          <rect x="6" y="15" width="36" height="18" rx="3" fill="#fff"/>
+          <path d="M20 15h-11a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h11z" fill="#f48fb1"/>
+        </g>
+        <path d="M8 44h32" fill="none"/>
+      </svg>
+    </button>
+    <button id="pages" title="Tegninger">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="4" y="8" width="40" height="32" rx="3" fill="#fff"/>
+        <path d="M8 36l10-12 8 8 5-5 9 9"/><circle cx="33" cy="17" r="4"/></svg>
+    </button>
+    <button id="trash" title="Ny tegning">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#333" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M12 15h24l-2 27H14z" fill="#fff"/><path d="M8 15h32M19 15v-5h10v5M20 21v15M28 21v15"/></svg>
+    </button>
+  </div>
+  <div id="stage">
+    <canvas id="lines"></canvas>
+    <canvas id="draw"></canvas>
+  </div>
+  <div class="bar" id="colors"></div>
+</div>
+
+<div class="overlay" id="gallery">
+  <div class="panel">
+    <div class="close-row"><button class="no" id="gallery-close">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M12 12l24 24M36 12L12 36"/></svg>
+    </button></div>
+    <div id="gallery-grid"></div>
+  </div>
+</div>
+
+<div class="overlay" id="confirm">
+  <div class="panel">
+    <div class="row">
+      <button class="big yes" id="confirm-yes">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 25l10 10 20-22"/></svg>
+      </button>
+      <button class="big no" id="confirm-no">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M12 12l24 24M36 12L12 36"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="tegninger/liste.js"></script>
+<script>
+(() => {
+  // ---------- Opsætning ----------
+  const COLORS = ['#e53935','#fb8c00','#fdd835','#7cb342','#2e7d32','#4fc3f7',
+                  '#1e4fc2','#8e24aa','#f06292','#8d6e63','#f5c9a0','#212121'];
+  const SCALE = Math.min(window.devicePixelRatio || 1, 1.5); // begrænset for at spare hukommelse
+  const MAX_UNDO = 12;
+  const SAVE_KEY = 'tegneapp-v1';
+
+  const stage = document.getElementById('stage');
+  const draw = document.getElementById('draw');
+  const lines = document.getElementById('lines');
+  const dctx = draw.getContext('2d', { willReadFrequently: true });
+  const lctx = lines.getContext('2d', { willReadFrequently: true });
+
+  let color = COLORS[0];
+  let size = 16;
+  let tool = 'pen';          // 'pen' | 'eraser' | 'bucket'
+  let pageId = null;         // valgt stregtegning (null = blank)
+  let undoStack = [];
+  const active = new Map();  // pointerId -> sidste punkt
+
+  // ---------- Farveknapper ----------
+  const colorBar = document.getElementById('colors');
+  COLORS.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'color' + (i === 0 ? ' on' : '');
+    b.style.background = c;
+    b.onpointerdown = () => {
+      color = c;
+      document.querySelectorAll('.color').forEach(x => x.classList.toggle('on', x === b));
+      document.documentElement.style.setProperty('--cur', c);
+      if (tool === 'eraser') setTool('pen');
+    };
+    colorBar.appendChild(b);
+  });
+  document.documentElement.style.setProperty('--cur', color);
+
+  function setTool(t) {
+    tool = t;
+    document.getElementById('eraser').classList.toggle('on', t === 'eraser');
+    document.getElementById('bucket').classList.toggle('on', t === 'bucket');
+    document.querySelectorAll('.size').forEach(x =>
+      x.classList.toggle('on', t !== 'bucket' && +x.dataset.size === size));
+  }
+  document.querySelectorAll('.size').forEach(b => {
+    b.onpointerdown = () => {
+      size = +b.dataset.size;
+      if (tool === 'bucket') setTool('pen'); else setTool(tool);
+    };
+  });
+  document.getElementById('eraser').onpointerdown = () => setTool(tool === 'eraser' ? 'pen' : 'eraser');
+  document.getElementById('bucket').onpointerdown = () => setTool(tool === 'bucket' ? 'pen' : 'bucket');
+  document.getElementById('undo').onpointerdown = undo;
+
+  // ---------- Lærred og størrelse ----------
+  function resize() {
+    const w = Math.round(stage.clientWidth * SCALE);
+    const h = Math.round(stage.clientHeight * SCALE);
+    if (w === draw.width && h === draw.height) return;
+    const old = document.createElement('canvas');
+    old.width = draw.width; old.height = draw.height;
+    if (draw.width && draw.height) old.getContext('2d').drawImage(draw, 0, 0);
+    draw.width = lines.width = w;
+    draw.height = lines.height = h;
+    if (old.width) dctx.drawImage(old, 0, 0);
+    undoStack = [];
+    renderPage();
+  }
+  window.addEventListener('resize', () => setTimeout(resize, 50));
+
+  // ---------- Stregtegninger ----------
+  // Tegningerne er .svg-filer i mappen "tegninger", listet i tegninger/liste.js
+  const PAGES = (typeof TEGNINGER !== 'undefined' ? TEGNINGER : []);
+  const pageUrl = name => 'tegninger/' + encodeURIComponent(name);
+  let pageToken = 0;
+  function renderPage() {
+    const token = ++pageToken;
+    lctx.clearRect(0, 0, lines.width, lines.height);
+    if (!pageId) return;
+    const img = new Image();
+    img.onload = () => {
+      if (token !== pageToken) return;
+      const iw = img.naturalWidth || 400, ih = img.naturalHeight || 300;
+      const pad = 0.05;
+      const s = Math.min(lines.width * (1 - 2 * pad) / iw, lines.height * (1 - 2 * pad) / ih);
+      const w = Math.round(iw * s), h = Math.round(ih * s);
+      lctx.drawImage(img, Math.round((lines.width - w) / 2), Math.round((lines.height - h) / 2), w, h);
+    };
+    img.src = pageUrl(pageId);
+  }
+
+  const gallery = document.getElementById('gallery');
+  const grid = document.getElementById('gallery-grid');
+  [null, ...PAGES].forEach(name => {
+    const b = document.createElement('button');
+    b.innerHTML = name
+      ? `<img src="${pageUrl(name)}" alt="" style="width:92%;height:92%;object-fit:contain;pointer-events:none" draggable="false">`
+      : '<svg viewBox="0 0 48 48" style="width:45%;height:45%"><rect x="6" y="10" width="36" height="28" rx="2" fill="#fff" stroke="#bbb" stroke-width="2" stroke-dasharray="4 3"/></svg>';
+    b.onclick = () => {
+      pushUndo();
+      dctx.clearRect(0, 0, draw.width, draw.height);
+      pageId = name;
+      renderPage();
+      gallery.classList.remove('show');
+      scheduleSave();
+    };
+    grid.appendChild(b);
+  });
+  document.getElementById('pages').onpointerdown = () => gallery.classList.add('show');
+  document.getElementById('gallery-close').onclick = () => gallery.classList.remove('show');
+
+  // ---------- Ny tegning (med bekræftelse) ----------
+  const confirmBox = document.getElementById('confirm');
+  document.getElementById('trash').onpointerdown = () => confirmBox.classList.add('show');
+  document.getElementById('confirm-no').onclick = () => confirmBox.classList.remove('show');
+  document.getElementById('confirm-yes').onclick = () => {
+    pushUndo();
+    dctx.clearRect(0, 0, draw.width, draw.height);
+    confirmBox.classList.remove('show');
+    scheduleSave();
+  };
+
+  // ---------- Fortryd ----------
+  function pushUndo() {
+    undoStack.push({ img: dctx.getImageData(0, 0, draw.width, draw.height), page: pageId });
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+  }
+  function undo() {
+    const s = undoStack.pop();
+    if (!s) return;
+    if (s.img.width !== draw.width || s.img.height !== draw.height) return;
+    dctx.putImageData(s.img, 0, 0);
+    if (s.page !== pageId) { pageId = s.page; renderPage(); }
+    scheduleSave();
+  }
+
+  // ---------- Tegning ----------
+  function pos(e) {
+    const r = draw.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * SCALE, y: (e.clientY - r.top) * SCALE };
+  }
+  function strokeStyle() {
+    dctx.lineCap = 'round';
+    dctx.lineJoin = 'round';
+    dctx.lineWidth = (tool === 'eraser' ? Math.max(size, 16) * 1.6 : size) * SCALE;
+    dctx.strokeStyle = color;
+    dctx.fillStyle = color;
+    dctx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over';
+  }
+  function dot(p) {
+    strokeStyle();
+    dctx.beginPath();
+    dctx.arc(p.x, p.y, dctx.lineWidth / 2, 0, Math.PI * 2);
+    dctx.fill();
+  }
+  function segment(a, b) {
+    strokeStyle();
+    dctx.beginPath();
+    dctx.moveTo(a.x, a.y);
+    dctx.lineTo(b.x, b.y);
+    dctx.stroke();
+  }
+
+  draw.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    trapBack();
+    const p = pos(e);
+    if (tool === 'bucket') {
+      pushUndo();
+      try { floodFill(Math.floor(p.x), Math.floor(p.y), color); }
+      catch (err) { console.warn('Fyld virker ikke, når appen åbnes direkte fra en fil (file://).', err); }
+      scheduleSave();
+      return;
+    }
+    if (active.size === 0) pushUndo();
+    draw.setPointerCapture(e.pointerId);
+    active.set(e.pointerId, p);
+    dot(p);
+  });
+  draw.addEventListener('pointermove', e => {
+    if (!active.has(e.pointerId)) return;
+    e.preventDefault();
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    let last = active.get(e.pointerId);
+    for (const ev of (events.length ? events : [e])) {
+      const p = pos(ev);
+      segment(last, p);
+      last = p;
+    }
+    active.set(e.pointerId, last);
+  });
+  function end(e) {
+    if (!active.has(e.pointerId)) return;
+    active.delete(e.pointerId);
+    dctx.globalCompositeOperation = 'source-over';
+    if (active.size === 0) scheduleSave();
+  }
+  draw.addEventListener('pointerup', end);
+  draw.addEventListener('pointercancel', end);
+
+  // ---------- Fyld (spand) ----------
+  function hexToRgba(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
+  }
+  function floodFill(x, y, hex) {
+    const W = draw.width, H = draw.height;
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    const img = dctx.getImageData(0, 0, W, H);
+    const d = img.data;
+    const ld = lctx.getImageData(0, 0, W, H).data;
+    const LINE = 110, TOL = 64;
+    // "stregstyrke": hvor mørk og dækkende stregtegningen er i hver pixel (hvid fyld tæller ikke)
+    const ink = new Uint8Array(W * H);
+    for (let i = 0, k = 0; i < ink.length; i++, k += 4) {
+      if (ld[k + 3]) ink[i] = ld[k + 3] * (255 - (ld[k] + ld[k + 1] + ld[k + 2]) / 3) / 255;
+    }
+    const i0 = (y * W + x) * 4;
+    if (ink[y * W + x] >= LINE) return; // trykket på selve stregen
+    const sr = d[i0], sg = d[i0 + 1], sb = d[i0 + 2], sa = d[i0 + 3];
+    const [fr, fg, fb] = hexToRgba(hex);
+    if (sa === 255 && Math.abs(sr - fr) < 4 && Math.abs(sg - fg) < 4 && Math.abs(sb - fb) < 4) return;
+
+    const mask = new Uint8Array(W * H);
+    const match = i => {
+      const k = i * 4;
+      if (mask[i] || ink[i] >= LINE) return false;
+      return Math.abs(d[k + 3] - sa) <= TOL &&
+        (sa < 20 && d[k + 3] < 20 ||
+         Math.abs(d[k] - sr) <= TOL && Math.abs(d[k + 1] - sg) <= TOL && Math.abs(d[k + 2] - sb) <= TOL);
+    };
+    const stack = [x, y];
+    while (stack.length) {
+      let cy = stack.pop(), cx = stack.pop();
+      let i = cy * W + cx;
+      while (cx > 0 && match(i - 1)) { cx--; i--; }
+      let up = false, down = false;
+      for (; cx < W && match(i); cx++, i++) {
+        mask[i] = 1;
+        if (cy > 0) {
+          const m = match(i - W);
+          if (m && !up) { stack.push(cx, cy - 1); up = true; } else if (!m) up = false;
+        }
+        if (cy < H - 1) {
+          const m = match(i + W);
+          if (m && !down) { stack.push(cx, cy + 1); down = true; } else if (!m) down = false;
+        }
+      }
+    }
+    // Udvid 2 pixels ind under stregen, så der ikke bliver hvide kanter
+    for (let pass = 0; pass < 2; pass++) {
+      const add = [];
+      for (let yy = 1; yy < H - 1; yy++) {
+        for (let xx = 1; xx < W - 1; xx++) {
+          const i = yy * W + xx;
+          if (mask[i] || ink[i] < 30) continue;
+          if (mask[i - 1] === 1 || mask[i + 1] === 1 || mask[i - W] === 1 || mask[i + W] === 1) add.push(i);
+        }
+      }
+      for (const i of add) mask[i] = 1;
+    }
+    for (let i = 0; i < mask.length; i++) {
+      if (!mask[i]) continue;
+      const k = i * 4;
+      d[k] = fr; d[k + 1] = fg; d[k + 2] = fb; d[k + 3] = 255;
+    }
+    dctx.putImageData(img, 0, 0);
+  }
+
+  // ---------- Gem automatisk ----------
+  let saveTimer = null;
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({ page: pageId, img: draw.toDataURL('image/png') }));
+      } catch (err) { /* lager fuldt – ignorer */ }
+    }, 700);
+  }
+  function restore() {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (err) {}
+    if (!data) return;
+    pageId = PAGES.includes(data.page) ? data.page : null;
+    renderPage();
+    if (data.img) {
+      const img = new Image();
+      img.onload = () => dctx.drawImage(img, 0, 0);
+      img.src = data.img;
+    }
+  }
+
+  // ---------- Børnesikring ----------
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault());
+  // Tilbage-knappen på Android lukker ikke appen, den lukker kun åbne vinduer
+  let trapped = false;
+  function trapBack() {
+    if (trapped) return;
+    trapped = true;
+    history.pushState({ t: 1 }, '');
+  }
+  window.addEventListener('popstate', () => {
+    gallery.classList.remove('show');
+    confirmBox.classList.remove('show');
+    history.pushState({ t: 1 }, '');
+  });
+  document.addEventListener('pointerdown', trapBack, { once: true });
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  resize();
+  restore();
+  setTool('pen');
+})();
+</script>
+</body>
+</html>
