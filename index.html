@@ -442,6 +442,16 @@
   });
   document.addEventListener('pointerdown', trapBack, { once: true });
 
+  // Fuld skærm: hvis appen er åbnet i browseren (ikke installeret), skjules browserens
+  // adresselinje ved første tryk. Den installerede app er allerede i fuld skærm.
+  const installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  function goFullscreen() {
+    if (installed || document.fullscreenElement || !document.documentElement.requestFullscreen) return;
+    if (!matchMedia('(pointer: coarse)').matches) return; // kun på touch-skærme
+    document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  }
+  document.addEventListener('pointerup', goFullscreen);
+
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
