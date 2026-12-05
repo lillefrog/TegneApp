@@ -64,17 +64,24 @@
        d="M52 220l14.5 -12l14.5 12l14.5 -12l14.5 12l14.5 -12l14.5 12l14.5 -12l14.5 12"
        id="path5" />
     <circle
-       cx="90"
-       cy="120"
+       cx="95.489365"
+       cy="146"
        r="6"
        stroke-width="2.2"
        id="circle5" />
-    <circle
-       cx="128"
-       cy="116"
-       r="6"
+    <path
        stroke-width="2.2"
-       id="circle6" />
+       id="circle6"
+       sodipodi:type="arc"
+       sodipodi:cx="124.25532"
+       sodipodi:cy="146"
+       sodipodi:rx="6"
+       sodipodi:ry="6"
+       sodipodi:start="0"
+       sodipodi:end="6.1549772"
+       sodipodi:open="true"
+       sodipodi:arc-type="arc"
+       d="m 130.25532,146 a 6,6 0 0 1 -5.80772,5.99692 6,6 0 0 1 -6.17996,-5.61256 6,6 0 0 1 5.41163,-6.35664 6,6 0 0 1 6.5268,5.20514" />
     <circle
        cx="110"
        cy="192"
@@ -247,7 +254,7 @@
        id="path32" />
     <path
        stroke-width="2.2"
-       d="m 200,114 3.5,9.1 9.8,0.6 -7.6,6.2 2.5,9.4 -8.2,-5.3 -8.2,5.3 2.5,-9.4 -7.6,-6.2 9.8,-0.6 z"
+       d="m 200,104 3.5,9.1 9.8,0.6 -7.6,6.2 2.5,9.4 -8.2,-5.3 -8.2,5.3 2.5,-9.4 -7.6,-6.2 9.8,-0.6 z"
        id="path33" />
     <path
        stroke-width="2.2"
@@ -259,19 +266,19 @@
        id="path35" />
     <circle
        cx="170"
-       cy="172"
+       cy="162"
        r="5"
        stroke-width="2.2"
        id="circle35" />
     <circle
        cx="230"
-       cy="172"
+       cy="162"
        r="5"
        stroke-width="2.2"
        id="circle36" />
     <circle
        cx="200"
-       cy="172"
+       cy="162"
        r="5"
        stroke-width="2.2"
        id="circle37" />
@@ -322,7 +329,7 @@
      id="path47" />
   <path
      stroke-width="2.2"
-     d="m 320,242 18,14 m 0,-12 -14,16"
+     d="m 320,243.48936 18,14 m 0,-12 -14,16"
      id="path48" />
   <g
      transform="translate(20 282) rotate(-160)"
