@@ -29,6 +29,7 @@ Samsung har en funktion, der hedder **Fastgør apps** (på engelsk "Pin windows"
 - Billed-knappen åbner stregtegningerne, som kan farvelægges med pensel eller spand. Malingen er let gennemsigtig, så stregerne kan ses igennem. Hvor dækkende den er, styres af `--paint-opacity` øverst i `index.html` (1 = helt dækkende).
 - Kamera-knappen gemmer tegningen som et JPEG-billede. På tabletten havner det i mappen **Download**, og det kan ses i **Galleri**. Gentagne tryk inden for 3 sekunder ignoreres, så der ikke bliver lavet en masse kopier.
 - Skraldespanden starter forfra, men først efter et tryk på det grønne flueben. Det kan også fortrydes.
+- Åbne vinduer (tegninger og "ny tegning?") lukker af sig selv efter 20 sekunder uden tryk. De lukker også, når man trykker på den mørke baggrund uden for vinduet. Tiden kan ændres i `AUTO_CLOSE_MS` i `index.html` (20000 = 20 sekunder).
 - Tegningen gemmes automatisk og er der igen, når appen åbnes næste gang.
 - Knib-zoom, rulning, lang-tryk-menuer og Androids tilbage-knap er slået fra, så appen ikke lukker ved et uheld.
 

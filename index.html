@@ -296,6 +296,27 @@
     scheduleSave();
   };
 
+  // ---------- Luk åbne vinduer automatisk ----------
+  // Et åbent vindue (tegninger eller "ny tegning?") lukkes af sig selv efter 20 sekunder
+  // uden tryk. Et tryk på den mørke baggrund uden for vinduet lukker det med det samme.
+  const AUTO_CLOSE_MS = 20000;
+  const overlays = [gallery, confirmBox];
+  let autoCloseTimer = null;
+  function closeAll() {
+    overlays.forEach(o => o.classList.remove('show'));
+  }
+  function armAutoClose() {
+    clearTimeout(autoCloseTimer);
+    if (overlays.some(o => o.classList.contains('show'))) autoCloseTimer = setTimeout(closeAll, AUTO_CLOSE_MS);
+  }
+  overlays.forEach(o => {
+    new MutationObserver(armAutoClose).observe(o, { attributes: true, attributeFilter: ['class'] });
+    o.addEventListener('pointerdown', e => {
+      if (e.target === o) closeAll();   // tryk uden for vinduet
+      else armAutoClose();              // tryk inde i vinduet (f.eks. rulle) starter de 20 sekunder forfra
+    });
+  });
+
   // ---------- Fortryd ----------
   function pushUndo() {
     undoStack.push({ img: dctx.getImageData(0, 0, draw.width, draw.height), page: pageId });
