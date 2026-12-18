@@ -23,7 +23,8 @@
     overscroll-behavior: none; touch-action: none;
     font-family: system-ui, sans-serif;
   }
-  #app { display: flex; height: 100%; width: 100%; }
+  /* Farverne i venstre side, værktøjerne i højre side. Skift til "row" for at bytte tilbage. */
+  #app { display: flex; flex-direction: row-reverse; height: 100%; width: 100%; }
   .bar { display: flex; flex-direction: column; flex: none; width: var(--bar-w); height: 100%; }
   .bar button { flex: 1; width: 100%; min-height: 0; }
   button {
