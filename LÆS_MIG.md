@@ -50,7 +50,7 @@ Hver tegning er en `.svg`-fil i mappen `tegninger`. Du kan åbne dem og rette i 
 
 **Afprøv:** Når du dobbeltklikker på `index.html` på pc'en, kan du se tegningerne, men fyld-spanden virker ikke. Det skyldes en sikkerhedsregel i browseren for filer, der åbnes direkte fra disken. Fyld-spanden virker, når appen åbnes fra GitHub-adressen.
 
-**Opdatering på tabletten:** Upload de rettede filer til GitHub. Tabletten henter selv de nye tegninger næste gang appen åbnes med internet. Det kan være nødvendigt at åbne den to gange.
+**Opdatering på tabletten:** Upload de rettede filer til GitHub. Appen starter altid fra den kopi, der er gemt på tabletten, så den åbner med det samme, også uden internet. Hvis der er internet, henter den samtidig den nye version i baggrunden. Ændringerne vises derfor først, **anden gang** appen åbnes efter en opdatering.
 
 ## Filer
 - `index.html`: selve appen
